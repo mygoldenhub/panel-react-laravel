@@ -1,3 +1,4 @@
+import { CloudinitConfig } from '@/api/server/settings/types'
 import { DefaultProps } from '@/api/types/default'
 import { Server } from '@/api/types/server'
 import Authenticated from '@/components/layouts/Authenticated'
@@ -5,14 +6,23 @@ import Main from '@/components/Main'
 import ServerNav from '@/components/servers/ServerNav'
 import BasicSettings from '@/pages/servers/settings/modules/BasicSettings'
 import BiosConfigSettings from '@/pages/servers/settings/modules/BiosConfigSettings'
-import { ServerContext } from '@/pages/servers/Show'
+import NetworkConfigSettings from '@/pages/servers/settings/modules/NetworkConfigSettings'
 import { Head } from '@inertiajs/inertia-react'
+import { createContext } from 'react'
 
 interface Props extends DefaultProps {
   server: Server
+  config: CloudinitConfig
 }
 
-const Index = ({ auth, server }: Props) => {
+export interface SettingsContextInterface {
+  server: Server
+  config: CloudinitConfig
+}
+
+export const SettingsContext = createContext<SettingsContextInterface | null>(null)
+
+const Index = ({ auth, server, config }: Props) => {
   return (
     <Authenticated
       auth={auth}
@@ -23,10 +33,11 @@ const Index = ({ auth, server }: Props) => {
 
       <Main>
         <div className='grid sm:grid-cols-2 md:grid-cols-3 gap-3 w-full'>
-          <ServerContext.Provider value={{ server }}>
+          <SettingsContext.Provider value={{ server, config }}>
             <BasicSettings />
             <BiosConfigSettings />
-          </ServerContext.Provider>
+            <NetworkConfigSettings />
+          </SettingsContext.Provider>
         </div>
       </Main>
     </Authenticated>

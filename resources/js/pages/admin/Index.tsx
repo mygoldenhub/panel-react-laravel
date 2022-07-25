@@ -7,7 +7,7 @@ import Main from '@/components/Main'
 interface Props extends DefaultProps {
 }
 
-export default function Dashboard({ auth }: Props) {
+export default function Index({ auth }: Props) {
 
   return (
     <Authenticated

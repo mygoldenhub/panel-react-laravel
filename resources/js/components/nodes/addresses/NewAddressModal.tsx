@@ -25,12 +25,12 @@ export interface FormData {
 
 export interface Props {
     node: Node,
-    showCreateModal: boolean,
-    setShowCreateModal: (show: boolean) => void
+    open: boolean,
+    setOpen: (show: boolean) => void
 
 }
 
-const NewAddressModal = ({node, showCreateModal, setShowCreateModal}: Props) => {
+const NewAddressModal = ({node, open, setOpen}: Props) => {
   const { data, setData, post, processing, errors, reset } = useForm<FormData>({
     server_id: undefined,
     node_id: node.id,
@@ -47,7 +47,7 @@ const NewAddressModal = ({node, showCreateModal, setShowCreateModal}: Props) => 
     post(route('admin.nodes.show.addresses.store', node.id), {
       onSuccess: () => {
         reset()
-        setShowCreateModal(false)
+        setOpen(false)
       },
     })
   }
@@ -80,8 +80,8 @@ const NewAddressModal = ({node, showCreateModal, setShowCreateModal}: Props) => 
 
   return (
     <Modal
-      opened={showCreateModal}
-      onClose={() => setShowCreateModal(false)}
+      opened={open}
+      onClose={() => setOpen(false)}
       title={`Import a new address`}
       centered
     >
@@ -99,6 +99,7 @@ const NewAddressModal = ({node, showCreateModal, setShowCreateModal}: Props) => 
             itemComponent={SelectItem}
             clearable
             nothingFound='No options'
+            value={data.server_id?.toString()}
             onSearchChange={searchServers}
             onChange={(e) => setData('server_id', parseInt(e as string))}
             description="Can leave empty. This option doesn't automatically assign the address to a server but marks it as linked."

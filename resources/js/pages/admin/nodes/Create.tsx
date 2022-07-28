@@ -20,7 +20,6 @@ import { CheckCircleIcon } from '@heroicons/react/outline'
 import { Inertia } from '@inertiajs/inertia'
 
 interface Props extends DefaultProps {
-  server: Server
 }
 
 const VncCommands = `wget -qO- https://github.com/Performave/convoy-novnc/archive/refs/heads/main.zip | unzip`

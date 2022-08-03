@@ -37,8 +37,8 @@ class ServerTransformer extends TransformerAbstract
             'vmid' => $server->vmid,
             'installing' => $server->installing,
             'name' => $server->name,
-            'user' => $server->user_id,
-            'node' => $server->node_id,
+            'user_id' => $server->user_id,
+            'node_id' => $server->node_id,
         ];
     }
 }

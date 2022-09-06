@@ -11,15 +11,11 @@ use Spatie\LaravelData\Optional;
 class ServerDetailsObject extends Data
 {
     public function __construct(
-        public string|Optional $type,
-        public int|Optional $user_id,
         public int $node_id,
-        public int|Optional $template_id,
-        public string|Optional $name,
         public int $vmid,
-        public string|Optional $status,
-        public bool|Optional $locked,
-        public ServerUsageObject|Optional $usage,
+        public string $status,
+        public bool $locked,
+        public ServerUsageObject $usage,
         public ServerLimitsObject $limits,
         public ServerConfigurationObject $configuration,
     ) {

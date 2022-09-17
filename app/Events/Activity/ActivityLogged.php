@@ -5,8 +5,6 @@ namespace App\Events\Activity;
 use App\Models\ActivityLog;
 use App\Models\Server;
 use App\Models\User;
-use Exception;
-use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;

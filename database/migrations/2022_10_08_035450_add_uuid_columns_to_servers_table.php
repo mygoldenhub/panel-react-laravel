@@ -14,7 +14,7 @@ return new class extends Migration
     public function up()
     {
         Schema::table('servers', function (Blueprint $table) {
-            $table->after('id', function (Blueprint $table) {
+            $table->after('id', function ($table) {
                 $table->char('uuid', 36)->unique();
                 $table->char('uuidShort', 8)->unique();
             });

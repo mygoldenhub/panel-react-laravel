@@ -42,6 +42,6 @@ class MonitorBackupJob implements ShouldQueue
     {
         $backup = Backup::findOrFail($this->backupId);
 
-        $service->handle($backup, $this->upid, fn () => $this->release(3));
+        $service->checkCreationProgress($backup, $this->upid, fn () => $this->release(3));
     }
 }

@@ -3,15 +3,25 @@
 namespace Convoy\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+use Performave\EloquentSortable\SortableTrait;
 
 class Template extends Model
 {
-    use HasFactory;
+    use HasFactory, SortableTrait;
 
-    protected $fillable = [
-        'server_id',
-        'visible',
+    public static $validationRules = [
+        'template_group_id' => 'required|integer|exists:template_groups,id',
+        'uuid' => 'required|uuid',
+        'name' => 'required|string|max:40',
+        'vmid' => 'required|numeric|min:100|max:999999999',
+        'hidden' => 'required|boolean',
+    ];
+
+    protected $guarded = [
+        'id',
+        'order_column',
+        'created_at',
+        'updated_at',
     ];
 
     public function server()

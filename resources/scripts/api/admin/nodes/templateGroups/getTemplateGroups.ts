@@ -7,7 +7,7 @@ export interface TemplateGroup {
     name: string
     hidden: boolean
     templates?: Template[]
-    order_column: number
+    orderColumn: number
 }
 
 export interface Template {
@@ -17,7 +17,7 @@ export interface Template {
     name: string
     vmid: number
     hidden: boolean
-    order_column: number
+    orderColumn: number
 }
 
 export const rawDataToTemplateGroup = (data: any): TemplateGroup => ({
@@ -27,7 +27,7 @@ export const rawDataToTemplateGroup = (data: any): TemplateGroup => ({
     name: data.name,
     hidden: Boolean(data.hidden),
     templates: data?.templates?.data.map(rawDataToTemplate),
-    order_column: data.order_column,
+    orderColumn: data.order_column,
 })
 
 export const rawDataToTemplate = (data: any): Template => ({
@@ -37,7 +37,7 @@ export const rawDataToTemplate = (data: any): Template => ({
     name: data.name,
     vmid: data.vmid,
     hidden: Boolean(data.hidden),
-    order_column: data.order_column,
+    orderColumn: data.order_column,
 })
 
 const getTemplateGroups = async (nodeId: number): Promise<TemplateGroup[]> => {

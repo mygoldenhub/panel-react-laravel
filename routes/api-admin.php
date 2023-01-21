@@ -49,5 +49,3 @@ Route::resource('users', Admin\UserController::class)
 
 Route::resource('tokens', Admin\TokenController::class)
     ->only(['index', 'store', 'destroy']);
-
-Route::post('/users/{user}/generate-sso-token', [Admin\UserController::class, 'getSSOToken']);

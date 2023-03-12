@@ -39,7 +39,7 @@ class ProxmoxCloudinitRepository extends ProxmoxRepository
                 'node' => $this->node->cluster,
                 'server' => $this->server->vmid
             ])
-            ->put('/api2/json/nodes/{node}/qemu/{server}/config')
+            ->post('/api2/json/nodes/{node}/qemu/{server}/config', $params)
             ->json();
 
         return $this->getData($response);

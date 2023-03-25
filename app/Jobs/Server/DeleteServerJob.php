@@ -5,6 +5,7 @@ namespace Convoy\Jobs\Server;
 use Convoy\Enums\Server\Status;
 use Convoy\Models\Server;
 use Convoy\Repositories\Proxmox\Server\ProxmoxServerRepository;
+use Convoy\Services\Servers\ServerBuildService;
 use Illuminate\Bus\Batchable;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -44,25 +45,10 @@ class DeleteServerJob implements ShouldQueue
      *
      * @return void
      */
-    public function handle(ProxmoxServerRepository $repository)
+    public function handle(ServerBuildService $service)
     {
         $server = Server::findOrFail($this->serverId);
 
-        $repository->setServer($server)->delete();
-
-        $server->delete();
-    }
-
-    /**
-     * Handle a job failure.
-     *
-     * @param  \Throwable  $exception
-     * @return void
-     */
-    public function failed()
-    {
-        $server = Server::findOrFail($this->serverId);
-
-        $server->update(['status' => Status::DELETION_FAILED->value]);
+        $service->delete($server);
     }
 }

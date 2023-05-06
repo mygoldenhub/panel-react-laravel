@@ -1,109 +1,100 @@
 import { Location, LocationResponse } from '@/api/admin/locations/getLocations'
-import Modal from '@/components/elements/Modal'
-import { FormikProvider, useFormik } from 'formik'
-import * as yup from 'yup'
 import updateLocation from '@/api/admin/locations/updateLocation'
-import { KeyedMutator } from 'swr'
-import createLocation from '@/api/admin/locations/createLocation'
-import useFlash from '@/util/useFlash'
+import FlashMessageRender from '@/components/elements/FlashMessageRenderer'
+import Modal from '@/components/elements/Modal'
 import TextInputFormik from '@/components/elements/formik/TextInputFormik'
 import TextareaFormik from '@/components/elements/formik/TextareaFormik'
-import FlashMessageRender from '@/components/elements/FlashMessageRenderer'
+import TextInputForm from '@/components/elements/forms/TextInputForm'
+import TextareaForm from '@/components/elements/forms/TextareaForm'
+import { useFlashKey } from '@/util/useFlash'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { FormProvider, useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
+import { KeyedMutator } from 'swr'
+import { z } from 'zod'
 
 interface Props {
-    location?: Location
+    location: Location
     open: boolean
     onClose: () => void
     mutate: KeyedMutator<LocationResponse>
 }
 
 const EditLocationModal = ({ location, open, onClose, mutate }: Props) => {
-    const { clearFlashes, clearAndAddHttpError } = useFlash()
+    const { clearFlashes, clearAndAddHttpError } = useFlashKey(`admin.locations.${location.id}.edit`)
+    const { t: tStrings } = useTranslation('strings')
+    const { t } = useTranslation('admin.locations')
 
-    const form = useFormik({
-        enableReinitialize: true,
-        initialValues: {
-            shortCode: location?.shortCode ?? '',
-            description: location?.description ?? '',
-        },
-        validationSchema: yup.object({
-            shortCode: yup.string().required('Specify a short code').max(60, 'Please limit up to 60 characters'),
-            description: yup.string().max(191, 'Please limit up to 191 characters'),
-        }),
-        onSubmit: ({ shortCode, description }, { setSubmitting }) => {
-            setSubmitting(true)
-            clearFlashes('admin:locations.edit')
+    const schema = z.object({
+        shortCode: z.string().nonempty().max(60),
+        description: z.string().max(191).nullable(),
+    })
 
-            if (location) {
-                updateLocation(location.id, shortCode, description as string | undefined)
-                    .then(() => {
-                        handleClose()
-                        // mutate the updated location in the data
-
-                        mutate(
-                            // @ts-expect-error
-                            ({ items, ...data }) => ({
-                                // @ts-expect-error
-                                items: items.map(l => (l.id === location.id ? { ...l, shortCode, description } : l)),
-                                ...data,
-                            }),
-                            false
-                        )
-                    })
-                    .catch(error => {
-                        clearAndAddHttpError({ key: 'admin:locations.edit', error })
-                        setSubmitting(false)
-                    })
-            } else {
-                createLocation(shortCode, description as string | undefined)
-                    .then(location => {
-                        handleClose()
-                        // mutate the new location in the data
-                        mutate(
-                            // @ts-expect-error
-                            ({ items, ...data }: LocationResponse | undefined) => ({
-                                items: [location].concat(items),
-                                ...data,
-                            }),
-                            false
-                        )
-                    })
-                    .catch(error => {
-                        clearAndAddHttpError({ key: 'admin:locations.edit', error })
-                        setSubmitting(false)
-                    })
-            }
+    const form = useForm({
+        resolver: zodResolver(schema),
+        defaultValues: {
+            shortCode: location.shortCode,
+            description: location.description,
         },
     })
 
+    const submit = async (data: z.infer<typeof schema>) => {
+        clearFlashes()
+
+        try {
+            const updatedLocation = await updateLocation(location.id, data.shortCode, data.description)
+
+            mutate(data => {
+                if (!data) return data
+
+                return {
+                    ...data,
+                    items: data.items.map(l => (l.id === location.id ? updatedLocation : l)),
+                }
+            }, false)
+
+            form.reset({
+                shortCode: updatedLocation.shortCode,
+                description: updatedLocation.description,
+            })
+
+            onClose()
+        } catch (e) {
+            clearAndAddHttpError(e as Error)
+        }
+    }
+
     const handleClose = () => {
-        form.resetForm()
+        clearFlashes()
+        form.reset()
         onClose()
     }
 
     return (
         <Modal open={open} onClose={handleClose}>
             <Modal.Header>
-                <Modal.Title>{location ? 'Edit' : 'New'} Location</Modal.Title>
+                <Modal.Title>
+                    {tStrings('edit')} {location.shortCode}
+                </Modal.Title>
             </Modal.Header>
 
-            <FormikProvider value={form}>
-                <form onSubmit={form.handleSubmit}>
+            <FormProvider {...form}>
+                <form onSubmit={form.handleSubmit(submit)}>
                     <Modal.Body>
-                        <FlashMessageRender className='mb-5' byKey={'admin:locations.edit'} />
-                        <TextInputFormik name='shortCode' label='Short Code' placeholder='Name' />
-                        <TextareaFormik name='description' label='Description' placeholder='Description' />
+                        <FlashMessageRender className='mb-5' byKey={`admin.locations.${location.id}.edit`} />
+                        <TextInputForm name='shortCode' label={t('short_code')} />
+                        <TextareaForm name='description' label={tStrings('description')} />
                     </Modal.Body>
                     <Modal.Actions>
                         <Modal.Action type='button' onClick={handleClose}>
-                            Cancel
+                            {tStrings('cancel')}
                         </Modal.Action>
-                        <Modal.Action type='submit' loading={form.isSubmitting}>
-                            {location ? 'Update' : 'Create'}
+                        <Modal.Action type='submit' loading={form.formState.isSubmitting}>
+                            {tStrings('save')}
                         </Modal.Action>
                     </Modal.Actions>
                 </form>
-            </FormikProvider>
+            </FormProvider>
         </Modal>
     )
 }

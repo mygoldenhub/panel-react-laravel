@@ -14,10 +14,10 @@ class StoreAddressRequest extends FormRequest
 {
     public function rules(): array
     {
-        return Arr::except(Address::getRules(), ['address_pool_id']);
+        return Arr::except(Address::getRules(),'address_pool_id');
     }
 
-    public function withValidator(Validator $validator)
+    public function withValidator(Validator $validator): void
     {
         $pool = $this->parameter('address_pool', AddressPool::class);
 

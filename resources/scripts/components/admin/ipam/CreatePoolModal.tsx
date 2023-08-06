@@ -9,6 +9,7 @@ import FlashMessageRender from '@/components/elements/FlashMessageRenderer'
 import TextInputForm from '@/components/elements/forms/TextInputForm'
 import { AddressPoolResponse } from '@/api/admin/addressPools/getAddressPools'
 import NodesMultiSelectForm from '@/components/admin/ipam/NodesMultiSelectForm'
+import createAddressPool from '@/api/admin/addressPools/createAddressPool'
 
 interface Props {
     open: boolean
@@ -44,6 +45,18 @@ const CreatePoolModal = ({ open, onClose, mutate }: Props) => {
 
         clearFlashes()
         try {
+            const pool = await createAddressPool(data)
+
+            mutate(data => {
+                if (!data) return data
+                if (data.pagination.currentPage !== 1) return data
+
+                return {
+                    ...data,
+                    items: [pool, ...data.items],
+                }
+            }, false)
+
             handleClose()
         } catch (e) {
             clearAndAddHttpError(e as Error)

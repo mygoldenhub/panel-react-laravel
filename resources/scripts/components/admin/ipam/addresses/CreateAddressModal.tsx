@@ -1,4 +1,4 @@
-import useAddressPoolSWR from '@/api/admin/addressPools/addresses/useAddressPoolSWR'
+import useAddressPoolSWR from '@/api/admin/addressPools/useAddressPoolSWR'
 import FlashMessageRender from '@/components/elements/FlashMessageRenderer'
 import Modal from '@/components/elements/Modal'
 import RadioGroupForm from '@/components/elements/forms/RadioGroupForm'
@@ -24,25 +24,6 @@ interface Props {
     open: boolean
     onClose: () => void
     mutate: KeyedMutator<AddressResponse>
-}
-
-const calculateAddressBlockSize = (address: string, cidr: number): number => {
-    const isIPv4 = /^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(address)
-    const isIPv6 = /^([0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}$/.test(address)
-
-    if (!isIPv4 && !isIPv6) {
-        return 0
-    }
-
-    if (isIPv4) {
-        if (address.endsWith('.0')) {
-            return Math.pow(2, 32 - cidr)
-        } else {
-            return 0
-        }
-    } else {
-        return 2 ** (128 - cidr)
-    }
 }
 
 const CreateAddressModal = ({ open, onClose, mutate }: Props) => {
@@ -94,23 +75,19 @@ const CreateAddressModal = ({ open, onClose, mutate }: Props) => {
                 ...data,
             })
 
-            mutate(data => {
-                if (!data) return data
-                if (data.pagination.currentPage !== 1) return data
+            if (address) {
+                mutate(data => {
+                    if (!data) return data
+                    if (data.pagination.currentPage !== 1) return data
 
-                let items = data.items
-
-                if (Array.isArray(address)) {
-                    items = [...address, ...items]
-                } else {
-                    items = [address, ...items]
-                }
-
-                return {
-                    ...data,
-                    items,
-                }
-            }, false)
+                    return {
+                        ...data,
+                        items: [address, ...data.items],
+                    }
+                }, false)
+            } else {
+                mutate()
+            }
 
             handleClose()
         } catch (e) {
